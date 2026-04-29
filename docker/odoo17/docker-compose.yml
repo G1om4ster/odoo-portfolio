@@ -1,0 +1,64 @@
+version: '3.8'
+
+services:
+
+  postgres:
+    image: postgres:15-alpine
+    container_name: odoo17_postgres
+    environment:
+      POSTGRES_DB: postgres
+      POSTGRES_USER: odoo
+      POSTGRES_PASSWORD: odoo_password
+      PGDATA: /var/lib/postgresql/data/pgdata
+    volumes:
+      - odoo17_postgres_data:/var/lib/postgresql/data
+    networks:
+      - odoo17_network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U odoo"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  odoo:
+    image: odoo:17.0
+    container_name: odoo17_app
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      HOST: postgres
+      USER: odoo
+      PASSWORD: odoo_password
+    volumes:
+      - ./config/odoo.conf:/etc/odoo/odoo.conf
+      - ./addons:/mnt/extra-addons
+      - odoo17_data:/var/lib/odoo
+      - ./logs:/var/log/odoo
+    ports:
+      - "8017:8069"
+    networks:
+      - odoo17_network
+    restart: unless-stopped
+
+  nginx:
+    image: nginx:alpine
+    container_name: odoo17_nginx
+    depends_on:
+      - odoo
+    volumes:
+      - ./config/nginx.conf:/etc/nginx/conf.d/default.conf
+    ports:
+      - "8117:80"
+    networks:
+      - odoo17_network
+    restart: unless-stopped
+
+volumes:
+  odoo17_postgres_data:
+  odoo17_data:
+
+networks:
+  odoo17_network:
+    driver: bridge

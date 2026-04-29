@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem
+        id="menu_software_license_root"
+        name="Licencias"
+        parent="sale.sale_order_menu"
+        action="action_software_license"
+        sequence="25"/>
+</odoo>

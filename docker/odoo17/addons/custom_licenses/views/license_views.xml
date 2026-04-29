@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Vista Formulario -->
+    <record id="view_software_license_form" model="ir.ui.view">
+        <field name="name">software.license.form</field>
+        <field name="model">software.license</field>
+        <field name="arch" type="xml">
+            <form string="Licencia">
+                <header>
+                    <button name="action_activate"
+                            string="Activar"
+                            type="object"
+                            invisible="state not in ('created', 'suspended')"
+                            class="btn-primary"/>
+                    <button name="action_suspend"
+                            string="Suspender"
+                            type="object"
+                            invisible="state != 'active'"/>
+                    <button name="action_cancel"
+                            string="Cancelar"
+                            type="object"
+                            invisible="state == 'cancelled'"/>
+                    <field name="state"
+                            widget="statusbar"
+                            statusbar_visible="created,active,suspended,cancelled"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group string="Información General">
+                            <field name="name"/>
+                            <field name="partner_id"/>
+                            <field name="product_id"/>
+                            <field name="user_id"/>
+                        </group>
+                        <group string="Suscripción">
+                            <field name="sale_order_id"/>
+                            <field name="sale_order_line_id"/>
+                            <field name="date_start"/>
+                            <field name="date_end"/>
+                        </group>
+                    </group>
+                </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="activity_ids"/>
+                    <field name="message_ids"/>
+                </div>
+            </form>
+        </field>
+    </record>
+
+    <!-- Vista Lista -->
+    <record id="view_software_license_tree" model="ir.ui.view">
+        <field name="name">software.license.tree</field>
+        <field name="model">software.license</field>
+        <field name="arch" type="xml">
+            <tree string="Licencias"
+                  decoration-success="state == 'active'"
+                  decoration-warning="state == 'suspended'"
+                  decoration-danger="state == 'cancelled'"
+                  decoration-muted="state == 'created'">
+                <field name="name"/>
+                <field name="partner_id"/>
+                <field name="product_id"/>
+                <field name="sale_order_id"/>
+                <field name="date_start"/>
+                <field name="date_end"/>
+                <field name="user_id"/>
+                <field name="state"
+                       widget="badge"
+                       decoration-success="state == 'active'"
+                       decoration-warning="state == 'suspended'"
+                       decoration-danger="state == 'cancelled'"/>
+            </tree>
+        </field>
+    </record>
+
+    <!-- Acción -->
+    <record id="action_software_license" model="ir.actions.act_window">
+        <field name="name">Licencias</field>
+        <field name="res_model">software.license</field>
+        <field name="view_mode">tree,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                No hay licencias registradas
+            </p>
+            <p>Las licencias se crean automáticamente
+            al confirmar una orden de venta con productos
+            de la categoría Licencias.</p>
+        </field>
+    </record>
+</odoo>
