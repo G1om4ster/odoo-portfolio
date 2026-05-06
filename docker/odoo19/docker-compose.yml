@@ -1,0 +1,62 @@
+services:
+
+  postgres:
+    image: postgres:15-alpine
+    container_name: odoo19_postgres
+    environment:
+      POSTGRES_DB: postgres
+      POSTGRES_USER: odoo
+      POSTGRES_PASSWORD: odoo_password
+      PGDATA: /var/lib/postgresql/data/pgdata
+    volumes:
+      - odoo19_postgres_data:/var/lib/postgresql/data
+    networks:
+      - odoo19_network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U odoo"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  odoo:
+    image: odoo:19.0
+    container_name: odoo19_app
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      HOST: postgres
+      USER: odoo
+      PASSWORD: odoo_password
+    volumes:
+      - ./config/odoo.conf:/etc/odoo/odoo.conf
+      - ./addons:/mnt/extra-addons
+      - odoo19_data:/var/lib/odoo
+      - ./logs:/var/log/odoo
+    ports:
+      - "8019:8069"
+    networks:
+      - odoo19_network
+    restart: unless-stopped
+
+  nginx:
+    image: nginx:alpine
+    container_name: odoo19_nginx
+    depends_on:
+      - odoo
+    volumes:
+      - ./config/nginx.conf:/etc/nginx/conf.d/default.conf
+    ports:
+      - "8119:80"
+    networks:
+      - odoo19_network
+    restart: unless-stopped
+
+volumes:
+  odoo19_postgres_data:
+  odoo19_data:
+
+networks:
+  odoo19_network:
+    driver: bridge
